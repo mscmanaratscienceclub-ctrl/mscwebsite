@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en" data-page="design-notes">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hero studies · MSC design notes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Space+Grotesk:wght@400;500;700&display=swap"
+    />
+    <style>
+      :root {
+        --paper: #fbf8f1;
+        --paper-bright: #fffef9;
+        --ink: #181816;
+        --muted: #625f58;
+        --red: #e34838;
+        --blue: #2855d9;
+        --blue-deep: #173a9c;
+        --blue-soft: #dce5ff;
+        --yellow: #ffc943;
+        --yellow-soft: #fff0ba;
+        --green: #82cbb2;
+        --line: #d9d2c5;
+        --ease: cubic-bezier(0.24, 1, 0.4, 1);
+        --display: 'Space Grotesk', system-ui, sans-serif;
+        --serif: 'Newsreader', Georgia, serif;
+        --mono: ui-monospace, 'Cascadia Mono', Menlo, monospace;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+
+      body {
+        padding: 2.75rem clamp(1rem, 4vw, 2.5rem) 5rem;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--display);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .doc {
+        display: grid;
+        gap: 3.5rem;
+        width: 100%;
+        max-width: 76rem;
+        margin-inline: auto;
+      }
+
+      /* Notes shell ------------------------------------------------------ */
+      .doc__head {
+        display: grid;
+        gap: 1.15rem;
+        padding-block-start: 1rem;
+        border-block-start: 3px solid var(--ink);
+      }
+
+      .kicker {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--red);
+      }
+
+      .doc__head h1 {
+        margin: 0;
+        max-width: 22ch;
+        font-size: clamp(2.1rem, 4.2vw, 3.3rem);
+        font-weight: 700;
+        line-height: 0.96;
+        letter-spacing: -0.045em;
+      }
+
+      .dek {
+        margin: 0;
+        max-width: 62ch;
+        font-family: var(--serif);
+        font-size: clamp(1.02rem, 1.4vw, 1.18rem);
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .diagnose {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(1rem, 2.5vw, 2rem);
+        padding-block-start: 1.15rem;
+        border-block-start: 1px solid var(--line);
+      }
+
+      .diagnose h2 {
+        margin: 0 0 0.45rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .diagnose p {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 0.95rem;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .diagnose code {
+        padding: 0.1em 0.3em;
+        background: var(--yellow-soft);
+        border-radius: 2px;
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 0.78em;
+      }
+
+      .timing {
+        display: grid;
+        gap: 0.55rem;
+        padding-block-start: 1.15rem;
+        border-block-start: 1px solid var(--line);
+      }
+
+      .timing__row {
+        display: grid;
+        grid-template-columns: 8.5rem minmax(0, 1fr) 3.5rem;
+        align-items: center;
+        gap: 1rem;
+        font-family: var(--mono);
+        font-size: 0.64rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .track {
+        height: 0.45rem;
+        background: #efe9dd;
+        border: 1px solid var(--line);
+      }
+
+      .fill { height: 100%; background: var(--ink); }
+      .fill--now { background: var(--red); }
+      .timing__value { text-align: end; color: var(--ink); }
+
+      /* One study -------------------------------------------------------- */
+      .way { display: grid; gap: 1.6rem; }
+
+      .way__head {
+        display: grid;
+        grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 19rem);
+        gap: clamp(1rem, 2.5vw, 2rem);
+        align-items: start;
+        padding-block-start: 1.5rem;
+        border-block-start: 3px solid var(--ink);
+      }
+
+      .way__no {
+        margin: 0;
+        padding-block-start: 0.35rem;
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        letter-spacing: 0.1em;
+        color: var(--red);
+      }
+
+      .way__title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0 0 0.55rem;
+        font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
+
+      .way__tag {
+        padding: 0.28rem 0.45rem;
+        background: var(--yellow);
+        border: 1px solid var(--ink);
+        font-family: var(--mono);
+        font-size: 0.58rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .way__thesis {
+        margin: 0;
+        max-width: 48ch;
+        font-family: var(--serif);
+        font-size: 1.02rem;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .way__fixes {
+        display: grid;
+        gap: 0.45rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .way__fixes li {
+        display: grid;
+        grid-template-columns: 0.9rem minmax(0, 1fr);
+        gap: 0.3rem;
+      }
+
+      .way__fixes li::before {
+        content: '·';
+        color: var(--red);
+        font-weight: 700;
+      }
+
+      .screen {
+        border: 2px solid var(--ink);
+        background: var(--paper-bright);
+        container-type: inline-size;
+        container-name: screen;
+        overflow: hidden;
+      }
+
+      .way__spec {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+        gap: clamp(1rem, 3vw, 2.5rem);
+      }
+
+      .spec__label {
+        margin: 0 0 0.5rem;
+        font-family: var(--mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--red);
+      }
+
+      .spec__body {
+        margin: 0;
+        max-width: 58ch;
+        font-family: var(--serif);
+        font-size: 0.98rem;
+        line-height: 1.55;
+      }
+
+      .spec__cue {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 0.66rem;
+        letter-spacing: 0.05em;
+        line-height: 1.8;
+        color: var(--muted);
+      }
+
+      /* Shared hero parts ------------------------------------------------ */
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.9rem;
+        padding: 0.8rem 1.05rem;
+        background: var(--red);
+        color: #000;
+        border: 2px solid var(--ink);
+        border-radius: 0.18rem;
+        box-shadow: 0.32rem 0.32rem 0 var(--ink);
+        font-size: 0.66rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: transform 160ms var(--ease), box-shadow 160ms var(--ease);
+      }
+
+      .cta:hover {
+        transform: translate(0.15rem, 0.15rem);
+        box-shadow: 0.17rem 0.17rem 0 var(--ink);
+      }
+
+      .cta--ink {
+        background: var(--ink);
+        color: var(--paper-bright);
+      }
+
+      .tlink {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding-block-end: 0.28rem;
+        border-block-end: 2px solid var(--blue);
+        color: var(--blue-deep);
+        font-size: 0.66rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+
+      .tlink span { transition: transform 160ms var(--ease); }
+      .tlink:hover span { transform: translateX(4px); }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.8rem 1.4rem;
+      }
+
+      .figures {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 0.6rem;
+        margin: 0;
+        font-size: 0.72rem;
+        letter-spacing: 0.02em;
+        color: var(--muted);
+      }
+
+      .figure { display: flex; align-items: baseline; gap: 0.35rem; }
+
+      .figure b {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .figure + .figure::before { content: '·'; margin-inline-end: 0.35rem; color: var(--ink); }
+
+      /* 01 · Refined editorial ------------------------------------------- */
+      .w1 {
+        display: grid;
+        align-items: center;
+        min-height: 32rem;
+        padding: clamp(1.6rem, 3.4vw, 3rem) clamp(1.4rem, 4vw, 3.5rem);
+      }
+
+      .w1__inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.66fr);
+        gap: clamp(1.5rem, 4vw, 3.25rem);
+        align-items: center;
+      }
+
+      .w1__topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+        margin-block-end: clamp(1.4rem, 3vw, 2.4rem);
+        padding-block-end: 0.8rem;
+        border-block-end: 2px solid var(--ink);
+      }
+
+      .w1__eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin: 0;
+        font-size: 0.64rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .w1__dot {
+        flex: 0 0 auto;
+        width: 0.5rem;
+        height: 0.5rem;
+        background: var(--red);
+        border: 1px solid var(--ink);
+        border-radius: 50%;
+      }
+
+      .w1__issue {
+        margin: 0;
+        padding: 0.35rem 0.5rem;
+        background: var(--yellow);
+        border: 1px solid var(--ink);
+        font-size: 0.58rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .w1__title {
+        margin: 0;
+        font-size: clamp(2.6rem, 6vw, 4.9rem);
+        font-weight: 700;
+        line-height: 0.88;
+        letter-spacing: -0.05em;
+        text-transform: uppercase;
+      }
+
+      .w1__title span {
+        display: block;
+      }
+
+
+      .w1__mark {
+        width: fit-content;
+        padding-inline: 0.08em 0.1em;
+        background: var(--blue);
+        color: var(--paper-bright);
+      }
+
+      .w1__lede {
+        max-width: 36ch;
+        margin: clamp(1.1rem, 2.4vw, 1.7rem) 0 0;
+        font-family: var(--serif);
+        font-size: clamp(1rem, 1.25vw, 1.1rem);
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .w1__actions {
+        margin-block-start: clamp(1.2rem, 2.4vw, 1.8rem);
+      }
+
+      .w1__figures {
+        margin-block-start: clamp(1.3rem, 2.8vw, 2rem);
+        padding-block-start: 0.95rem;
+        border-block-start: 1px solid var(--line);
+      }
+
+      .w1__plate {
+        position: relative;
+        width: 100%;
+        max-width: 23rem;
+        aspect-ratio: 4 / 4.9;
+        justify-self: end;
+        margin: 0;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        box-shadow: 0.55rem 0.55rem 0 var(--ink);
+        overflow: hidden;
+      }
+
+      .w1__plate img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 56% 42%;
+        transition: transform 420ms var(--ease);
+      }
+
+      .w1__plate:hover img { transform: scale(1.025); }
+
+      .w1__stamp {
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline-start: 0;
+        padding: 0.45rem 0.65rem;
+        background: var(--yellow);
+        border-block-start: 2px solid var(--ink);
+        border-inline-end: 2px solid var(--ink);
+        font-size: 0.56rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        line-height: 1.6;
+        text-transform: uppercase;
+      }
+
+      /* 02 · Club in action ---------------------------------------------- */
+      .w2 {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: clamp(1.5rem, 3.5vw, 3rem);
+        align-items: stretch;
+        min-height: 32rem;
+        padding: clamp(1.6rem, 3.4vw, 3rem) clamp(1.4rem, 4vw, 3.5rem);
+      }
+
+      .w2__copy { align-self: center; }
+
+      .w2__kicker {
+        display: block;
+        margin: 0 0 clamp(1rem, 2.4vw, 1.7rem);
+        padding-block-start: 0.8rem;
+        border-block-start: 2px solid var(--ink);
+        font-family: var(--mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .w2__title {
+        margin: 0;
+        font-size: clamp(2.3rem, 5vw, 4rem);
+        font-weight: 700;
+        line-height: 0.92;
+        letter-spacing: -0.045em;
+      }
+
+      .w2__title span {
+        display: block;
+      }
+
+      .w2__title .blue { color: var(--blue); }
+
+      .w2__lede {
+        max-width: 30ch;
+        margin: clamp(1.1rem, 2.4vw, 1.6rem) 0 0;
+        font-family: var(--serif);
+        font-size: clamp(1rem, 1.2vw, 1.08rem);
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .w2__actions {
+        margin-block-start: clamp(1.2rem, 2.4vw, 1.7rem);
+      }
+
+      .w2__meta {
+        margin-block-start: clamp(1.3rem, 2.6vw, 1.9rem);
+      }
+
+      .w2__plate {
+        position: relative;
+        margin: 0;
+        min-height: 24rem;
+      }
+
+      .w2__plate img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 33%;
+        border: 2px solid var(--ink);
+      }
+
+      /* 03 · Illustrated science club ------------------------------------ */
+      .w3 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+        gap: clamp(1rem, 3vw, 2.5rem);
+        align-items: center;
+        min-height: 34rem;
+        padding: clamp(1.8rem, 3.6vw, 3rem) clamp(1.4rem, 4vw, 3.5rem);
+        background: var(--yellow);
+      }
+
+      .w3__kicker {
+        margin: 0 0 clamp(1rem, 2.4vw, 1.7rem);
+        font-family: var(--mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .w3__title {
+        margin: 0;
+        font-size: clamp(2.5rem, 5.4vw, 4.5rem);
+        font-weight: 700;
+        line-height: 0.86;
+        letter-spacing: -0.05em;
+        text-transform: uppercase;
+      }
+
+      .w3__title span {
+        display: block;
+      }
+
+
+      .w3__lede {
+        max-width: 34ch;
+        margin: clamp(1.1rem, 2.4vw, 1.6rem) 0 0;
+        font-family: var(--serif);
+        font-size: clamp(0.98rem, 1.2vw, 1.06rem);
+        line-height: 1.5;
+        color: #4a4335;
+      }
+
+      .w3__actions {
+        margin-block-start: clamp(1.2rem, 2.4vw, 1.7rem);
+      }
+
+      .w3__tlink {
+        color: var(--ink);
+        border-block-end-color: var(--ink);
+      }
+
+      .w3__art {
+        justify-self: center;
+        width: 100%;
+        max-width: 29rem;
+      }
+
+      .w3__dish { display: block; width: 100%; height: auto; overflow: visible; }
+      .w3__dish .ln { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+      .w3__dish .ln--soft { stroke-width: 1.6; opacity: 0.45; }
+      .w3__dish .ln--ground { stroke-width: 2; opacity: 0.22; }
+      .w3__dish .ln--wave { stroke-width: 2.5; }
+      .w3__dish .face { fill: var(--paper-bright); stroke: var(--ink); stroke-width: 3; }
+      .w3__dish .back { fill: var(--blue-deep); stroke: var(--ink); stroke-width: 3; }
+      .w3__dish .slab { fill: var(--blue-soft); stroke: var(--ink); stroke-width: 3; }
+      .w3__dish .plinth { fill: var(--paper-bright); stroke: var(--ink); stroke-width: 3; }
+      .w3__dish .yoke { fill: var(--blue); stroke: var(--ink); stroke-width: 3; }
+      .w3__dish .horn { fill: var(--red); stroke: var(--ink); stroke-width: 2.5; }
+
+      /* Phone strip ------------------------------------------------------ */
+      .mob {
+        display: grid;
+        gap: 1.5rem;
+        padding-block-start: 2rem;
+        border-block-start: 3px solid var(--ink);
+      }
+
+      .mob__head h2 {
+        margin: 0 0 0.4rem;
+        font-size: clamp(1.3rem, 2vw, 1.6rem);
+        letter-spacing: -0.03em;
+      }
+
+      .mob__head p {
+        margin: 0;
+        max-width: 60ch;
+        font-family: var(--serif);
+        font-size: 0.98rem;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .mob__row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(1rem, 2.5vw, 2rem);
+        align-items: start;
+      }
+
+      .mob__slot {
+        --s: 0.68;
+        width: calc(390px * var(--s));
+        height: calc(600px * var(--s));
+        overflow: hidden;
+      }
+
+      .phone {
+        width: 390px;
+        height: 600px;
+        background: var(--paper-bright);
+        border: 2px solid var(--ink);
+        container-type: inline-size;
+        container-name: screen;
+        overflow: hidden;
+        transform: scale(var(--s));
+        transform-origin: top left;
+      }
+
+      .mob__cap {
+        margin: 0.7rem 0 0;
+        font-family: var(--mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      /* Narrow screens --------------------------------------------------- */
+      @container screen (max-width: 46rem) {
+        .w1, .w2, .w3 { min-height: 0; }
+
+        .w1__inner,
+        .w2,
+        .w3 { grid-template-columns: minmax(0, 1fr); }
+
+        .w1__title, .w3__title { font-size: clamp(2.2rem, 11cqi, 3.4rem); }
+        .w2__title { font-size: clamp(2rem, 10cqi, 3rem); }
+
+        .w1__plate {
+          max-width: 100%;
+          aspect-ratio: 5 / 4;
+          justify-self: start;
+          box-shadow: 0.35rem 0.35rem 0 var(--ink);
+        }
+
+        .w1__lede, .w2__lede, .w3__lede { max-width: none; }
+        .w2__plate { min-height: 17rem; }
+        .w3__art { order: 2; max-width: 20rem; }
+        .w1__issue { display: none; }
+      }
+
+      @media (max-width: 60rem) {
+        .way__head { grid-template-columns: 3rem minmax(0, 1fr); }
+        .way__fixes { grid-column: 2; }
+        .diagnose { grid-template-columns: minmax(0, 1fr); }
+        .way__spec { grid-template-columns: minmax(0, 1fr); }
+      }
+
+      @media (max-width: 44rem) {
+        .mob__row { grid-template-columns: minmax(0, 1fr); }
+        .mob__slot { --s: 0.9; }
+      }
+
+    </style>
+  </head>
+  <body>
+    <main class="doc">
+      <header class="doc__head">
+        <p class="kicker">MSC · Hero studies</p>
+        <h1>Three heroes, one focal point</h1>
+        <p class="dek">
+          The paper-and-ink direction is right. The hero is not one composition but five, and the
+          eye has nowhere to settle: a three-line title in three treatments, an arched campus
+          photograph, an orbit, a travelling dot, a note card, a figure row and a ticker. Below are
+          three ways to give the opening one job — plus the one-line bug behind the broken eyebrow.
+        </p>
+
+        <div class="diagnose">
+          <div>
+            <h2>The eyebrow collapses</h2>
+            <p>
+              <code>.msc-paper-hero__eyebrow &gt; span</code> sets a width on the dot and on the
+              label. The school name gets 0.7rem to lay itself out in, so it stacks one letter per
+              line — and the second red mark is only the label’s first glyph.
+            </p>
+          </div>
+          <div>
+            <h2>Five things claim the centre</h2>
+            <p>
+              Title, photograph, orbit, note card and figures all sit at full contrast and full
+              size. Nothing is quiet, so nothing leads. A hero needs one loud element and three
+              quiet ones.
+            </p>
+          </div>
+          <div>
+            <h2>The entrance outlasts it</h2>
+            <p>
+              The last cue starts at 2.3s, and the orbit then loops forever. By the time the
+              figures land, a reader has already decided whether to scroll — the fold should settle
+              in about one second.
+            </p>
+          </div>
+        </div>
+
+        <div class="timing" role="img" aria-label="Current entrance runs 2.3 seconds; proposed runs 1.1 seconds">
+          <div class="timing__row">
+            <span>Now</span>
+            <span class="track"><span class="fill fill--now" style="display: block; width: 100%"></span></span>
+            <span class="timing__value">2.3s</span>
+          </div>
+          <div class="timing__row">
+            <span>Proposed</span>
+            <span class="track"><span class="fill" style="display: block; width: 48%"></span></span>
+            <span class="timing__value">1.1s</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 01 ------------------------------------------------------------ -->
+      <article class="way">
+        <header class="way__head">
+          <p class="way__no">01</p>
+          <div>
+            <h2 class="way__title">Refined editorial <span class="way__tag">Recommended</span></h2>
+            <p class="way__thesis">
+              The paper, the ink rules and the red button are the identity. Everything else is
+              surplus: one headline idea, one photograph of members working, one quiet figure row.
+            </p>
+          </div>
+          <ul class="way__fixes">
+            <li>Eyebrow fixed: the dot takes the width, the label keeps its own.</li>
+            <li>Two aligned lines, one blue highlight, no rotation or offset colour.</li>
+            <li>A club photograph replaces the campus arch; one stamp stays.</li>
+            <li>Figures unboxed and static; ticker and animated counters removed.</li>
+          </ul>
+        </header>
+
+        <div class="screen">
+          <section class="w1">
+            <div class="w1__inner">
+              <div>
+                <div class="w1__topline">
+                  <p class="w1__eyebrow"><span class="w1__dot"></span>Manarat Science Club</p>
+                  <p class="w1__issue">Specimen 01</p>
+                </div>
+                <h1 class="w1__title">
+                  <span>Ideas take</span>
+                  <span><span class="w1__mark">root.</span></span>
+                </h1>
+                <p class="w1__lede">
+                  Six student-led divisions for research, robotics, media, engineering, and
+                  whatever you want to try next.
+                </p>
+                <div class="actions w1__actions">
+                  <a class="cta" href="/sign-up">Join the club <span aria-hidden="true">↗</span></a>
+                  <a class="tlink" href="/journal">Read the journal <span aria-hidden="true">→</span></a>
+                </div>
+                <p class="figures w1__figures">
+                  <span class="figure"><b>300+</b> members</span>
+                  <span class="figure"><b>43</b> projects shipped</span>
+                  <span class="figure"><b>18</b> accolades</span>
+                </p>
+              </div>
+              <figure class="w1__plate">
+                <img src="../public/stemfestpictures/drive-download-20261203T073015Z-1-001/Pic%20of%20project%20displays/Copy%20of%20PIARU-%20(86).JPG" alt="Members adjusting a model at a project table" />
+                <figcaption class="w1__stamp">Est. 2016<br />Gulshan, Dhaka</figcaption>
+              </figure>
+            </div>
+          </section>
+        </div>
+
+        <div class="way__spec">
+          <div>
+            <p class="spec__label">What to build</p>
+            <p class="spec__body">
+              Cut the orbit, the sun, the plant, the travelling dot, the note card, the ticker and the
+              counters. Keep the topline, one blue highlight, the hard-shadow red button and a single
+              quiet figure row. The campus photograph goes; a photograph of members at work replaces it.
+            </p>
+          </div>
+          <p class="spec__cue">
+            Entrance 1.1s<br />eyebrow 0 · title 90 · plate 180<br />lede 520 · figures 780 · settled 1100
+          </p>
+        </div>
+      </article>
+
+      <!-- 02 ------------------------------------------------------------ -->
+      <article class="way">
+        <header class="way__head">
+          <p class="way__no">02</p>
+          <div>
+            <h2 class="way__title">Club in action</h2>
+            <p class="way__thesis">
+              When the argument is “join us”, the club is the visual. This trades the printed plate
+              for the room and the people in it — the most credible of the three for recruitment.
+            </p>
+          </div>
+          <ul class="way__fixes">
+            <li>The photograph leads; type sits beside it, never on top of it.</li>
+            <li>Plain copy that names the offer: build, test, show up on Saturday.</li>
+            <li>One primary action, one text link, one small meta line.</li>
+            <li>No stamp, counters, orbit or floating card.</li>
+          </ul>
+        </header>
+
+        <div class="screen">
+          <section class="w2">
+            <div class="w2__copy">
+              <p class="w2__kicker">Est. 2016 · Gulshan, Dhaka</p>
+              <h1 class="w2__title">
+                <span>Build science.</span>
+                <span>Find your</span>
+                <span class="blue">people.</span>
+              </h1>
+              <p class="w2__lede">
+                Every Saturday the labs open after class: six divisions, one build night, and a
+                standing invitation to see what students are making.
+              </p>
+              <div class="actions w2__actions">
+                <a class="cta" href="/sign-up">Come to an open night <span aria-hidden="true">↗</span></a>
+                <a class="tlink" href="/stemfest">See STEM Fest <span aria-hidden="true">→</span></a>
+              </div>
+              <p class="figures w2__meta">
+                <span class="figure"><b>300+</b> members</span>
+                <span class="figure"><b>6</b> divisions</span>
+              </p>
+            </div>
+            <figure class="w2__plate">
+              <img src="../public/stemfestpictures/drive-download-20261203T073015Z-1-001/Pic%20of%20project%20displays/Copy%20of%20PIARU-%20(53).JPG" alt="Members presenting a project at a STEM Fest table" />
+            </figure>
+          </section>
+        </div>
+
+        <div class="way__spec">
+          <div>
+            <p class="spec__label">What to build</p>
+            <p class="spec__body">
+              Two columns and no ornament. The photograph runs the full height of the copy and the
+              headline stays three short lines. One inset photograph is enough for energy; any more
+              and the composition starts to compete with itself again.
+            </p>
+          </div>
+          <p class="spec__cue">
+            Entrance 1s<br />kicker 0 · title 80 · plate 140<br />lede 400 · actions 560 · settled 1000
+          </p>
+        </div>
+      </article>
+
+      <!-- 03 ------------------------------------------------------------ -->
+      <article class="way">
+        <header class="way__head">
+          <p class="way__no">03</p>
+          <div>
+            <h2 class="way__title">Illustrated science club</h2>
+            <p class="way__thesis">
+              Print one object on a flat field. The dish from the redesign plan carries the identity,
+              and the copy reads as a poster rather than a magazine spread.
+            </p>
+          </div>
+          <ul class="way__fixes">
+            <li>One illustration, one colour field, no photograph.</li>
+            <li>Every line flush left at one size step.</li>
+            <li>Ink button on yellow, so red keeps its meaning elsewhere on the page.</li>
+            <li>Headline rewritten: a dish cannot illustrate roots.</li>
+          </ul>
+        </header>
+
+        <div class="screen">
+          <section class="w3">
+            <div>
+              <p class="w3__kicker">Est. 2016 · Gulshan, Dhaka</p>
+              <h1 class="w3__title">
+                <span>Point</span>
+                <span>the dish</span>
+                <span>at what’s</span>
+                <span>next.</span>
+              </h1>
+              <p class="w3__lede">
+                Six student divisions, one open lab, and a standing invitation to ask the question
+                nobody has answered yet.
+              </p>
+              <div class="actions w3__actions">
+                <a class="cta cta--ink" href="/sign-up">Join the club <span aria-hidden="true">↗</span></a>
+                <a class="tlink w3__tlink" href="/journal">The journal <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+            <div class="w3__art">
+              <svg class="w3__dish" viewBox="0 0 560 540" role="img" aria-label="A radio telescope dish on a plinth, printed flat in ink with signal arcs above it">
+                <path class="ln ln--wave" d="M319 52A186 186 0 0 1 478 199" opacity="0.85" />
+                <path class="ln ln--wave" d="M336 17A221 221 0 0 1 516 190" stroke-dasharray="2 10" opacity="0.5" />
+                <path class="ln ln--wave" d="M374 4A243 243 0 0 1 526 232" stroke-dasharray="2 14" opacity="0.3" />
+
+                <path class="yoke" d="M266 322 L254 398 L346 398 L334 322 Z" />
+                <rect class="plinth" x="276" y="396" width="48" height="46" />
+                <rect class="plinth" x="210" y="458" width="140" height="24" />
+                <path class="slab" d="M210 458 L242 438 L382 438 L350 458 Z" />
+
+                <ellipse class="back" cx="300" cy="254" rx="152" ry="122" transform="rotate(-20 300 254)" />
+                <ellipse class="face" cx="300" cy="236" rx="152" ry="122" transform="rotate(-20 300 236)" />
+                <g transform="rotate(-20 300 236)">
+                  <ellipse class="ln ln--soft" cx="300" cy="236" rx="106" ry="84" />
+                  <path class="ln ln--soft" d="M448.0 236.0L467.0 236.0M428.4 294.7L443.8 305.8M374.3 338.0L382.3 355.3M300.0 354.0L300.0 373.0M225.7 338.0L217.7 355.3M171.6 294.7L156.2 305.8M152.0 236.0L133.0 236.0M171.6 177.3L156.2 166.2M225.7 134.0L217.7 116.7M300.0 118.0L300.0 99.0M374.3 134.0L382.3 116.7M428.4 177.3L443.8 166.2" />
+                </g>
+
+                <circle class="horn" cx="300" cy="236" r="11" />
+                <path class="ln ln--ground" d="M74 500 H486" />
+              </svg>
+            </div>
+          </section>
+        </div>
+
+        <div class="way__spec">
+          <div>
+            <p class="spec__label">What to build</p>
+            <p class="spec__body">
+              The dish replaces the plant, so the headline has to move with it — “ideas take root” is
+              plant imagery and cannot sit beside a telescope. One flat field, one object, four
+              flush-left lines. No photograph, no orbit, no botanical marks, no ambient motion.
+            </p>
+          </div>
+          <p class="spec__cue">
+            Entrance 900ms<br />lines 60 / 120 / 180 / 240<br />lede 520 · actions 640 · settled 900
+          </p>
+        </div>
+      </article>
+
+      <section class="mob">
+        <div class="mob__head">
+          <h2>The same three at 390</h2>
+          <p>
+            The current hero stacks to 1.33 screens before the fold. Each of these settles inside one
+            screen of copy and a single image, at 68% scale.
+          </p>
+        </div>
+        <div class="mob__row">
+          <div>
+            <div class="mob__slot"><div class="phone" id="phone-1"></div></div>
+            <p class="mob__cap">01 · Refined editorial</p>
+          </div>
+          <div>
+            <div class="mob__slot"><div class="phone" id="phone-2"></div></div>
+            <p class="mob__cap">02 · Club in action</p>
+          </div>
+          <div>
+            <div class="mob__slot"><div class="phone" id="phone-3"></div></div>
+            <p class="mob__cap">03 · Illustrated science club</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // Each desktop screen is the source of truth; the phone strip re-renders
+      // the same markup inside a 390px container so both share one stylesheet.
+      const sources = [...document.querySelectorAll(".screen")];
+      document.querySelectorAll(".phone").forEach((phone, index) => {
+        const source = sources[index];
+        if (source) phone.append(source.firstElementChild.cloneNode(true));
+      });
+    </script>
+  </body>
+</html>

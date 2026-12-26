@@ -1,0 +1,7 @@
+# Installed agent skills and vendored tooling
+.agents/
+.claude/
+.tmp-skills/
+
+# Astryx generated theme outputs
+src/themes/msc/msc.*

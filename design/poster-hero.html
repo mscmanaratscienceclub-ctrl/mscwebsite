@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Specimen plate · poster hero · MSC design notes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+    <style>@layer doc {
+  :root {
+    --msc-red: #c42018;
+    --msc-red-deep: #8c0f0a;
+    --msc-ink: #12100e;
+    --msc-paper: #faf5ea;
+    --msc-paper-bright: #fffdf8;
+    --msc-blue: #1b4dff;
+    --msc-blue-deep: #12308f;
+    --msc-yellow: #ffc53d;
+    --msc-yellow-soft: #fff1c9;
+    --msc-on-red: #fffdf8;
+    --font-family-heading: 'Space Grotesk', system-ui, sans-serif;
+    --font-family-body: 'Space Grotesk', system-ui, sans-serif;
+    --font-family-code: ui-monospace, 'Cascadia Mono', Menlo, monospace;
+    --font-serif: 'Newsreader', Georgia, serif;
+    --spacing-1: 0.25rem;
+    --spacing-2: 0.5rem;
+    --spacing-3: 0.75rem;
+    --spacing-4: 1rem;
+    --spacing-5: 1.25rem;
+    --spacing-6: 1.5rem;
+    --radius-container: 21px;
+    --ease-standard: cubic-bezier(0.24, 1, 0.4, 1);
+    --ease-entrance: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+
+  body {
+    padding: 2.5rem clamp(1rem, 4vw, 2.5rem) 4rem;
+    background: var(--msc-paper);
+    color: var(--msc-ink);
+    font-family: var(--font-family-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .doc {
+    width: 100%;
+    max-width: 74rem;
+    margin-inline: auto;
+    display: grid;
+    gap: 1.6rem;
+  }
+
+  .doc__head {
+    display: grid;
+    gap: 0.5rem;
+    padding-block-start: 0.9rem;
+    border-block-start: 3px solid var(--msc-ink);
+  }
+
+  .doc__mono {
+    margin: 0;
+    font-family: var(--font-family-code);
+    font-size: 0.66rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--msc-ink) 60%, transparent);
+  }
+
+  .doc__head h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -0.035em; line-height: 1; }
+
+  .doc__lede {
+    max-width: 62ch;
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-style: italic;
+    line-height: 1.5;
+    color: color-mix(in oklab, var(--msc-ink) 76%, var(--msc-paper));
+  }
+
+  .doc__stage { margin-block-start: 0.6rem; }
+
+  .doc__label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-block-end: 0.7rem;
+    font-family: var(--font-family-code);
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--msc-ink) 55%, transparent);
+  }
+
+  .doc__notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.4rem;
+    padding-block-start: 1.2rem;
+    border-block-start: 1px solid color-mix(in oklab, var(--msc-ink) 16%, transparent);
+  }
+
+  .doc__notes h2 {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-family-code);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .doc__notes p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: color-mix(in oklab, var(--msc-ink) 78%, transparent);
+  }
+}
+/* ==========================================================================
+   Retro print poster hero — hero option 3.
+   Coarse halftone, three spot colours, misregistered plates, paper grain.
+   Colours and spacing come from src/themes/msc/mscTheme.ts;
+   this file only composes them.
+   ========================================================================== */
+
+@layer components {
+  .msc-poster {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--msc-ink);
+    background-color: var(--msc-paper-bright);
+    border: 1.5px solid var(--msc-ink);
+    border-radius: var(--radius-container);
+    box-shadow: 0.6rem 0.6rem 0 var(--msc-yellow);
+  }
+
+  /* Coarse red screen bleeding in from the top-right corner. */
+  .msc-poster__screen {
+    position: absolute;
+    z-index: 0;
+    inset-block-start: -9rem;
+    inset-inline-end: -9rem;
+    width: 32rem;
+    height: 32rem;
+    pointer-events: none;
+    background-image: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--msc-red) 62%, transparent) 1.15px,
+      transparent 1.4px
+    );
+    background-size: 9px 9px;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 4%, transparent 62%);
+    mask-image: radial-gradient(circle at 50% 50%, #000 4%, transparent 62%);
+    opacity: 0.45;
+  }
+
+  /* Paper grain, printed over everything. */
+  .msc-poster__grain {
+    position: absolute;
+    z-index: 6;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    opacity: 0.24;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.55'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+  }
+
+  /* Three-colour registration bar -------------------------------------- */
+  .msc-poster__bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    height: 5px;
+  }
+
+  .msc-poster__bar span:nth-child(1) {
+    background: var(--msc-red);
+  }
+
+  .msc-poster__bar span:nth-child(2) {
+    background: var(--msc-blue);
+  }
+
+  .msc-poster__bar span:nth-child(3) {
+    background: var(--msc-yellow);
+  }
+
+  /* Masthead ------------------------------------------------------------ */
+  .msc-poster__masthead {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.8rem clamp(1.1rem, 3vw, 1.9rem);
+    background: color-mix(in oklab, var(--msc-paper-bright) 82%, transparent);
+    border-block-end: 1.5px solid var(--msc-ink);
+  }
+
+  .msc-poster__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .msc-poster__mark {
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    background: var(--msc-ink);
+    color: var(--msc-paper-bright);
+    font-family: var(--font-family-heading);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  .msc-poster__wordmark {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .msc-poster__wordmark strong {
+    font-family: var(--font-family-heading);
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  .msc-poster__mono {
+    margin: 0;
+    font-family: var(--font-family-code, ui-monospace, monospace);
+    font-size: 0.63rem;
+    letter-spacing: 0.18em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--msc-ink) 62%, transparent);
+  }
+
+  .msc-poster__issue {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-align: end;
+  }
+
+  .msc-poster__issue strong {
+    color: var(--msc-ink);
+    font-weight: 700;
+  }
+
+  /* Body ---------------------------------------------------------------- */
+  .msc-poster__grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(18.5rem, 0.88fr);
+  }
+
+  .msc-poster__copy {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: var(--spacing-3);
+    padding: clamp(1.6rem, 3.2vw, 2.8rem) clamp(1.1rem, 3vw, 2.4rem);
+  }
+
+  .msc-poster__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: color-mix(in oklab, var(--msc-ink) 74%, transparent);
+  }
+
+  .msc-poster__eyebrow::before {
+    content: '';
+    flex: 0 0 auto;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--msc-yellow);
+    border: 1px solid var(--msc-ink);
+  }
+
+  .msc-poster__title {
+    max-width: 12ch;
+    margin: 0.15rem 0 0.1rem;
+    font-family: var(--font-family-heading);
+    font-size: clamp(2.35rem, 5.4vw, 4.7rem);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.042em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  /* One word carries the red plate, the rest stays ink. */
+  .msc-poster__title em {
+    color: var(--msc-red);
+    font-style: normal;
+  }
+
+  .msc-poster__lede {
+    max-width: 34ch;
+    margin: 0;
+    font-family: var(--font-serif, Georgia), Georgia, serif;
+    font-size: clamp(1rem, 1.3vw, 1.2rem);
+    font-style: italic;
+    line-height: 1.45;
+    color: color-mix(in oklab, var(--msc-ink) 78%, var(--msc-paper-bright));
+  }
+
+  .msc-poster__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem 1.25rem;
+    padding-block-start: 0.45rem;
+  }
+
+  .msc-poster__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.72rem 1.15rem;
+    background: var(--msc-red);
+    color: var(--msc-on-red, #fffdf8);
+    border: 1.5px solid var(--msc-ink);
+    border-radius: 3px;
+    box-shadow: 4px 4px 0 var(--msc-ink);
+    font-family: var(--font-family-heading);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition:
+      transform 120ms var(--ease-standard, ease-out),
+      box-shadow 120ms var(--ease-standard, ease-out);
+  }
+
+  .msc-poster__cta:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--msc-ink);
+  }
+
+  .msc-poster__cta:active {
+    transform: translate(4px, 4px);
+    box-shadow: none;
+  }
+
+  .msc-poster__cta svg {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .msc-poster__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-block-end: 0.18rem;
+    border-block-end: 1.5px solid var(--msc-ink);
+    color: var(--msc-ink);
+    font-family: var(--font-family-code, ui-monospace, monospace);
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color 140ms ease;
+  }
+
+  .msc-poster__link:hover {
+    color: var(--msc-red);
+    border-color: var(--msc-red);
+  }
+
+  .msc-poster__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.1rem;
+    margin: 0;
+    padding: var(--spacing-3) 0 0;
+    border-block-start: 1px solid color-mix(in oklab, var(--msc-ink) 18%, transparent);
+    list-style: none;
+  }
+
+  .msc-poster__key li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    font-family: var(--font-family-code, ui-monospace, monospace);
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--msc-ink) 72%, transparent);
+  }
+
+  .msc-poster__key li::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--chip);
+  }
+
+  .msc-poster__key--red {
+    --chip: var(--msc-red);
+  }
+
+  .msc-poster__key--blue {
+    --chip: var(--msc-blue);
+  }
+
+  .msc-poster__key--yellow {
+    --chip: var(--msc-yellow);
+  }
+
+  /* Printed plate ------------------------------------------------------- */
+  .msc-poster__plate {
+    position: relative;
+    display: grid;
+    align-content: space-between;
+    gap: var(--spacing-3);
+    margin: 0;
+    padding: clamp(1.1rem, 2.4vw, 1.8rem);
+    background:
+      radial-gradient(
+        circle at 50% 6%,
+        color-mix(in oklab, var(--msc-yellow) 30%, transparent),
+        transparent 58%
+      ),
+      color-mix(in oklab, var(--msc-paper) 72%, var(--msc-paper-bright));
+    border-inline-start: 1.5px solid var(--msc-ink);
+  }
+
+  .msc-poster__plate-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block-end: var(--spacing-2);
+    border-block-end: 1px solid color-mix(in oklab, var(--msc-ink) 16%, transparent);
+  }
+
+  .msc-poster__art {
+    position: relative;
+    width: 100%;
+    max-width: 22rem;
+    margin-inline: auto;
+  }
+
+  .msc-poster__art > svg:not(.msc-poster__stamp) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .msc-poster__dots--ink {
+    fill: var(--msc-ink);
+  }
+
+  .msc-poster__dots--red {
+    fill: var(--msc-red);
+    opacity: 0.38;
+    transform: translate(7px, -6px);
+    mix-blend-mode: multiply;
+    animation: msc-poster-register 1000ms var(--ease-entrance, ease-out) 140ms both;
+  }
+
+  .msc-poster__ring--blue {
+    fill: none;
+    stroke: var(--msc-blue);
+    stroke-width: 5;
+  }
+
+  .msc-poster__ring--red {
+    fill: none;
+    stroke: var(--msc-red);
+    stroke-width: 5;
+    opacity: 0.4;
+    transform: translate(6px, -5px);
+  }
+
+  .msc-poster__marks {
+    fill: none;
+    stroke: var(--msc-ink);
+    stroke-width: 1;
+    opacity: 0.3;
+  }
+
+  .msc-poster__stamp {
+    position: absolute;
+    inset-block-end: 0.15rem;
+    inset-inline-start: -0.55rem;
+    width: 6.2rem;
+    height: auto;
+    transform: rotate(-8deg);
+    color: var(--msc-ink);
+    opacity: 0.7;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  .msc-poster__caption {
+    display: grid;
+    gap: 0.25rem;
+    padding-block-start: var(--spacing-2);
+    border-block-start: 1px solid color-mix(in oklab, var(--msc-ink) 16%, transparent);
+  }
+
+  .msc-poster__caption strong {
+    font-family: var(--font-serif, Georgia), Georgia, serif;
+    font-size: 0.98rem;
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  /* Ticker -------------------------------------------------------------- */
+  .msc-poster__ticker {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 1.2rem;
+    padding: 0.6rem clamp(1.1rem, 3vw, 1.9rem);
+    background: var(--msc-ink);
+    color: var(--msc-paper-bright);
+  }
+
+  .msc-poster__ticker ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-family-code, ui-monospace, monospace);
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .msc-poster__ticker li + li::before {
+    content: '✳';
+    margin-inline-end: 0.5rem;
+    color: var(--msc-yellow);
+    letter-spacing: 0;
+  }
+
+  .msc-poster__ticker .msc-poster__mono {
+    color: color-mix(in oklab, var(--msc-paper-bright) 60%, transparent);
+  }
+
+  /* Motion -------------------------------------------------------------- */
+  @keyframes msc-poster-register {
+    from {
+      transform: translate(14px, -12px);
+    }
+
+    to {
+      transform: translate(7px, -6px);
+    }
+  }
+
+  @keyframes msc-poster-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .msc-poster__copy > *:not(.msc-poster__title) {
+    animation: msc-poster-in 620ms var(--ease-entrance, ease-out) both;
+  }
+
+  .msc-poster__copy > *:nth-child(2) {
+    animation-delay: 90ms;
+  }
+
+  .msc-poster__copy > *:nth-child(3) {
+    animation-delay: 150ms;
+  }
+
+  .msc-poster__copy > *:nth-child(4) {
+    animation-delay: 210ms;
+  }
+
+  .msc-poster__copy > *:nth-child(5) {
+    animation-delay: 270ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .msc-poster__title,
+    .msc-poster__copy > *,
+    .msc-poster__dots--red {
+      animation: none;
+    }
+  }
+
+  /* Responsive ---------------------------------------------------------- */
+  @media (max-width: 62rem) {
+    .msc-poster__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .msc-poster__plate {
+      border-inline-start: 0;
+      border-block-start: 1.5px solid var(--msc-ink);
+    }
+
+    .msc-poster__title {
+      max-width: 14ch;
+    }
+
+    .msc-poster__art {
+      max-width: 17rem;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .msc-poster {
+      box-shadow: 0.35rem 0.35rem 0 var(--msc-yellow);
+    }
+
+    .msc-poster__copy {
+      gap: var(--spacing-2);
+    }
+
+    .msc-poster__title {
+      font-size: clamp(2.1rem, 11vw, 2.9rem);
+    }
+
+    .msc-poster__stamp {
+      width: 4.6rem;
+    }
+
+    .msc-poster__issue {
+      display: none;
+    }
+  }
+}
+    </style>
+  </head>
+  <body>
+    <main class="doc">
+      <header class="doc__head">
+        <p class="doc__mono">MSC · design notes · hero</p>
+        <h1>Specimen plate</h1>
+        <p class="doc__lede">
+          Hero option 3, retro print poster: a specimen plate printed in three spot colours, one coarse
+          halftone screen, and a headline that behaves like set type with a misregistered red plate.
+        </p>
+      </header>
+
+      <section class="doc__stage">
+        <div class="doc__label">
+          <span>01 · Desktop, 1180px band</span>
+          <span>Halftone sphere · 65 lpi · three spot colours</span>
+        </div>
+      <article class="msc-poster">
+        <span class="msc-poster__screen" aria-hidden="true"></span>
+        <span class="msc-poster__grain" aria-hidden="true"></span>
+
+        <div class="msc-poster__bar" aria-hidden="true"><span></span><span></span><span></span></div>
+
+        <header class="msc-poster__masthead">
+          <div class="msc-poster__brand">
+            <span class="msc-poster__mark" aria-hidden="true">MSC</span>
+            <span class="msc-poster__wordmark">
+              <strong>Manarat Science Club</strong>
+              <span class="msc-poster__mono">Club prospectus</span>
+            </span>
+          </div>
+          <p class="msc-poster__issue msc-poster__mono">
+            <strong>Specimen 01</strong>
+            <span aria-hidden="true">·</span>
+            Gulshan, Dhaka
+          </p>
+        </header>
+
+        <div class="msc-poster__grid">
+          <div class="msc-poster__copy">
+            <p class="msc-poster__eyebrow msc-poster__mono">Manarat Dhaka International School &amp; College</p>
+            <h1 class="msc-poster__title">A beacon of <em>knowledge</em> and innovation.</h1>
+            <p class="msc-poster__lede">Join the club to refine your skills and get the guidance you deserve.</p>
+            <div class="msc-poster__actions">
+              <a class="msc-poster__cta" href="#join">
+                Join the club
+                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" /></svg>
+              </a>
+              <a class="msc-poster__link" href="#journal">Read the journal <span aria-hidden="true">↗</span></a>
+            </div>
+            <ul class="msc-poster__key">
+              <li class="msc-poster__key--red">People</li>
+              <li class="msc-poster__key--blue">Method</li>
+              <li class="msc-poster__key--yellow">Signal</li>
+            </ul>
+          </div>
+
+          <figure class="msc-poster__plate">
+            <div class="msc-poster__plate-head msc-poster__mono">
+              <span>Plate 01 · Orbit</span>
+              <span>65 lpi</span>
+            </div>
+            <div class="msc-poster__art">
+              <svg viewBox="0 0 400 400" role="img" aria-label="A sphere printed as a coarse halftone screen inside a blue orbit ring, with a yellow sun behind it">
+                <defs>
+                  <g id="msc-plate-dots"></g>
+                </defs>
+                <g class="msc-poster__sun">
+                  <circle cx="306" cy="92" r="54" fill="var(--msc-yellow)"></circle>
+                  <circle cx="306" cy="92" r="54" fill="none" stroke="var(--msc-red)" stroke-width="2.5" opacity="0.55" transform="translate(7 -6)"></circle>
+                </g>
+                <g fill="none" stroke-linecap="round" transform="rotate(-14 178 236)">
+                  <ellipse class="msc-poster__ring--red" cx="178" cy="236" rx="172" ry="46"></ellipse>
+                  <ellipse class="msc-poster__ring--blue" cx="178" cy="236" rx="172" ry="46"></ellipse>
+                </g>
+                <use class="msc-poster__dots--red" href="#msc-plate-dots"></use>
+                <use class="msc-poster__dots--ink" href="#msc-plate-dots"></use>
+                <g class="msc-poster__marks" aria-hidden="true">
+                  <g transform="translate(32 32)"><circle r="6"></circle><path d="M-13 0h8M5 0h8M0 -13v8M0 5v8"></path></g>
+                  <g transform="translate(368 32)"><circle r="6"></circle><path d="M-13 0h8M5 0h8M0 -13v8M0 5v8"></path></g>
+                  <g transform="translate(32 368)"><circle r="6"></circle><path d="M-13 0h8M5 0h8M0 -13v8M0 5v8"></path></g>
+                  <g transform="translate(368 368)"><circle r="6"></circle><path d="M-13 0h8M5 0h8M0 -13v8M0 5v8"></path></g>
+                </g>
+              </svg>
+              <svg class="msc-poster__stamp" viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                  <path id="msc-stamp-arc" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"></path>
+                </defs>
+                <g fill="none" stroke="currentColor">
+                  <circle cx="60" cy="60" r="56" stroke-width="1.6"></circle>
+                  <circle cx="60" cy="60" r="35" stroke-width="1"></circle>
+                </g>
+                <text fill="currentColor" font-family="ui-monospace, Menlo, monospace" font-size="6.4" letter-spacing="1.5">
+                  <textPath href="#msc-stamp-arc">MANARAT SCIENCE CLUB · EST. 2016 · DHAKA ·</textPath>
+                </text>
+                <text x="60" y="65" text-anchor="middle" fill="currentColor" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" letter-spacing="1">MSC</text>
+              </svg>
+            </div>
+            <figcaption class="msc-poster__caption">
+              <strong>Three spot colours, one coarse screen</strong>
+              <span class="msc-poster__mono">Red 032 · Blue 072 · Yellow 012</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <footer class="msc-poster__ticker">
+          <ul>
+            <li>Activity</li>
+            <li>Media</li>
+            <li>Academic</li>
+            <li>IT</li>
+            <li>Engineering</li>
+          </ul>
+          <p class="msc-poster__mono">Est. 2016 · Five divisions, one lab</p>
+        </footer>
+      </article>
+      </section>
+
+      <section class="doc__notes">
+        <div>
+          <h2>What carries the idea</h2>
+          <p>
+            One coarse halftone object, three inks, and a red plate that never quite lines up with the
+            black one. The headline is the poster: uppercase, tight leading, a dotted word, and a hard
+            offset instead of a shadow.
+          </p>
+        </div>
+        <div>
+          <h2>What repeats down the page</h2>
+          <p>
+            The plate frame, the mono caption bars, and the ticker become the site's section furniture:
+            numbered plates, printed captions, and one ink band per screen.
+          </p>
+        </div>
+        <div>
+          <h2>Assets worth generating</h2>
+          <p>
+            One halftone object per section, photographed then screened at 45–65 lpi in the same three
+            inks. Everything else stays vector so the screens stay crisp.
+          </p>
+        </div>
+      </section>
+    </main>
+    <script>
+      (function () {
+        var host = document.getElementById('msc-plate-dots');
+        var step = 9, cx = 178, cy = 236, radius = 136, maxDot = 4.8;
+        var parts = [];
+        for (var y = step / 2; y < 400; y += step) {
+          for (var x = step / 2; x < 400; x += step) {
+            var dx = (x - cx) / radius;
+            var dy = (y - cy) / radius;
+            var d2 = dx * dx + dy * dy;
+            if (d2 > 1) continue;
+            var nz = Math.sqrt(1 - d2);
+            var lit = Math.max(0, dx * -0.42 + dy * -0.66 + nz * 0.62);
+            var t = 0.24 + 0.76 * (1 - lit);
+            var r = maxDot * Math.pow(t, 1.05);
+            if (r <= 0.45) continue;
+            parts.push(
+              '<circle cx="' + Math.round(x * 100) / 100 + '" cy="' +
+                Math.round(y * 100) / 100 + '" r="' + Math.round(r * 100) / 100 + '"></circle>'
+            );
+          }
+        }
+        host.innerHTML = parts.join('');
+      })();
+    </script>
+  </body>
+</html>

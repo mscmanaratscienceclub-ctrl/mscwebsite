@@ -1,0 +1,104 @@
+# AGENTS
+
+## Principles
+- Clarity and consistency over cleverness. Minimal changes. Match existing patterns.
+- Keep components/functions short; break down when it improves structure.
+- TypeScript everywhere; no `any` unless isolated and necessary.
+- No unnecessary `try/catch`. Avoid casting; use narrowing.
+- Named exports only (no default exports, except Next.js pages).
+- Absolute imports via `@/` unless same directory.
+- Follow existing ESLint setup; don't reformat unrelated code.
+- Zod type-only: `import type * as z from 'zod';`.
+- Let compiler infer return types unless annotation adds clarity.
+- Options object for 3+ params, optional flags, or ambiguous args.
+- Hypothesis-driven debugging: 1-3 causes, validate most likely first.
+
+## Token efficiency
+- Skip recaps unless the result is ambiguous or you need more input.
+
+## Commands
+Only these `bun run` scripts: `build-local`, `lint`, `check:types`, `check:deps`, `check:i18n`, `test`, `test:e2e`.
+
+## Git Commits
+Conventional Commits: `type: summary` without scope. The summary should be a short, specific sentence that explains what changed and where or why, not a vague phrase. Types: `feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert`. `BREAKING CHANGE:` footer when needed.
+
+## Env
+All env vars validated in `Env.ts`; never read `process.env` directly.
+
+## Styling
+Tailwind v4 utility classes. Reuse shared components. Responsive. No unnecessary classes.
+
+## React
+- No `useMemo`/`useCallback` (React compiler handles it). Avoid `useEffect`.
+- Single `props` param with inline type; access as `props.foo` (no destructuring).
+- Use `React.ReactNode`, not `ReactNode`.
+- Inline short event handlers; extract only when complex.
+
+## Pages
+- Default export name ends with `Page`. Props alias (if reused) ends with `PageProps`.
+- Locale pages: `props: { params: Promise<{ locale: string }> }` → `await props.params` → `setRequestLocale(locale)`.
+- Escape glob chars in shell commands for Next.js paths.
+- Dashboard pages (sit behind auth); define meta once in layout, not in each page.
+
+## i18n (next-intl)
+- Never hard-code user-visible strings. Page namespaces end with `Page`.
+- Server: `getTranslations`; Client: `useTranslations`.
+- Context-specific keys (`card_title`, `meta_description`). Use `t.rich(...)` for markup.
+- Use sentence case for translations.
+- Error messages: short, no "try again" variants.
+
+## JSDoc
+- Start each block with `/**` directly above the symbol.
+- Short, sentence-case, present-tense description of intent.
+- Order: description → `@param` → `@returns` → `@throws` (only if it can throw).
+
+## Tests
+- `*.test.ts` for unit tests; `*.integ.ts` for integration tests; `*.e2e.ts` for Playwright tests.
+- `*.test.ts` co-located with implementation; `*.integ.ts` and `*.e2e.ts` in `tests/` directory.
+- Top `describe` = subject; nested `describe` to group scenarios or contexts.
+- `it` titles: short, third-person present, `verb + object + context`. Sentence case, no period.
+- Omit "should/works/handles/checks/validates". State what, not how.
+- Avoid mocking unless necessary.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- ASTRYX:START -->
+Astryx v0.7.17 · 174 components
+CLI: run every command as `npx astryx <cmd>` (shown below as `astryx ...`).
+
+SETUP (once, in app entry e.g. main.tsx) — without these, components render unstyled:
+  import "@astryxdesign/core/reset.css";
+  import "@astryxdesign/core/astryx.css";
+
+WORKFLOW — start every page from a template, never from scratch:
+1. `astryx build "<idea>"` — names the template to scaffold from and the parts it lacks.
+2. `astryx template <name> <path>` — scaffold it; keep its frame, gap and padding; replace the content.
+3. `astryx component <Name>` to read props before using one; `astryx template <Block>` prints a block example to read for a part it lacks. Astryx names differ from other libraries: buttons, badges, tokens and tabs take their text in `label` (Text, Heading and Link take children), booleans start with `is` or `has` (`isOpen`, `isDisabled`), and every input takes `value` and `onChange`.
+Changing an existing page? Keep it: skip step 2 and add components inside its sections; read a block example when it helps.
+Before you deliver a build, run `astryx doctor --built <dir>`; don't deliver it if it fails.
+
+RULES:
+- No <div> — components handle all layout and spacing.
+- Read `astryx docs layout` before changing a template's frame.
+- Dense data = rows (Table, List/Item), not Card-wrapped lists. Badge = counts only.
+- Style with component props first, then Tailwind utilities backed by tokens. No raw hex/px.
+- THEMES: palettes and custom colors go through the theme, never :root overrides; so does a denser or roomier app (`editor set <name> spacing tight`), never gap and padding changes page by page. A change to one kind of part (the sidebar, its selected item, the gaps in a form) is a theme change too, not props on one page: `editor how "<ask>"` names the `set … --on <part>` line. No app yet: `astryx experimental theme preview app <dir>` makes a starter app that shows the theme. To make or change a theme (colors, fonts, corners, spacing, a look from a picture), prefer the experimental theme editor over hand-written theme files: `astryx experimental theme editor new <name> --like neutral`, then `editor set <name> <thing> <value>` or `editor how "<what you want>"`; wire it with `astryx theme add <name>`; after each change look at it with `astryx experimental theme editor show <name> --png` (takes pictures of real components) and open the PNGs it writes; a theme change is not done until you have looked at the pictures. In code, extend an imported theme to customize it; `theme eject <slug>` only forks source. See `astryx docs theme`.
+- SELF-CHECK: re-read the file; replace any style={{…}}, raw <div>/<span>, imported .css/@apply, or hardcoded/arbitrary value (bg-[#fff], p-[13px]) with the component or a token-backed utility.
+
+`astryx help` lists every command. Key ones beyond the workflow:
+  search "<query>"   find any component / hook / doc / template
+  discover <words>   integrations you could add
+  docs <topic>       getting-started, principles, tokens, theme … (`astryx docs` lists all)
+  docs cli           commands and API reference
+  docs authoring     build an integration package, and every field it holds
+  upgrade --from <old version> --apply   run after a dependency bump
+To remove this block, run `astryx init --remove-agents`, which removes it from the agent files at the project root and in the folder you run it in; from any other file it leaves, delete everything from ASTRYX:START to ASTRYX:END.
+<!-- ASTRYX:END -->
